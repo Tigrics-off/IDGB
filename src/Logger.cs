@@ -1,4 +1,4 @@
-﻿namespace IDGB.Debug;
+﻿namespace IDGB.src;
 
 public enum StopMode
 {
@@ -6,6 +6,14 @@ public enum StopMode
     FuckDetailed,
     Boring,
     Tired,
+}
+public enum Errors
+{
+    ZeroDev,
+    Comment,
+    OutOfBnd,
+    FastTooBig,
+    FileNotFound,
 }
 public static class Logger
 {
@@ -17,7 +25,7 @@ public static class Logger
         }
         Console.ResetColor();
     }
-    public static void Stop(StopMode mode, int ptr, int ip, ref byte[] mem)
+    public static void Stop(StopMode mode, int ptr, int ip, byte[] mem)
     {
         switch (mode)
         {
@@ -52,10 +60,30 @@ public static class Logger
         }
         Console.ResetColor();
     }
-    public static void Error(string message, int code = 1)
+    public static void Error(Errors err, int ip)
     {
+        string message = err switch
+        {
+            Errors.ZeroDev =>      "You can't divide by zero; go study some math, motherfucker",
+            Errors.Comment =>      "Comment isn`t closed, all the code goes to waste, when set against your life",
+            Errors.OutOfBnd =>     "A way to avoid leaving the country—for a brainless fuckwit like you",
+            Errors.FastTooBig =>   "And where exactly was your perfect brain planning to stuff all that data?",
+            Errors.FileNotFound => "Damn, are you so out of it that you can’t even specify a file? \"--file=<your shitty code>\" — it’s not that hard.",
+
+            _ => "Undefined err",
+        };
+        int code = err switch
+        { 
+            Errors.ZeroDev =>      0264,
+            Errors.Comment =>      0313,
+            Errors.OutOfBnd =>     1562,
+            Errors.FastTooBig =>   6202,
+            Errors.FileNotFound => 6146,
+
+            _ => -1
+        };
         Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine($"[Fuck you] {message}");
+            Console.WriteLine($"[Fuck you - {err.ToString()}] {message} ({ip})");
         Console.ResetColor();
         Environment.Exit(code);
     }

@@ -1,10 +1,8 @@
-﻿namespace IDGB.Trans;
-
-using IDGB.Debug;
+﻿namespace IDGB.src;
 
 public static class Transl
 {
-    public static void Translate(ref int ip, ref int ptr, string code, ref byte[] mem, int memSize, Random random)
+    public static void Translate(ref int ip, ref int ptr, string code, ref byte[] mem, int memSize, ref int[] slots, Random random)
     {
         char c = code[ip];
         switch (c)
@@ -24,20 +22,46 @@ public static class Transl
                 mem[ptr]--;
                 break;
             case '*':
+                if (ptr == mem.Length - 1)
+                    Logger.Error(Errors.OutOfBnd, ip);
                 mem[ptr] *= mem[ptr + 1];
                 break;
             case '/':
-                if (mem[ptr + 1] == 0) Logger.Error($"Zero div ({ip})");
+                if (ptr == mem.Length - 1)
+                    Logger.Error(Errors.OutOfBnd, ip);
+                if (mem[ptr + 1] == 0)
+                    Logger.Error(Errors.ZeroDev, ip);
                 mem[ptr] /= mem[ptr + 1];
                 break;
             case '|':
+                if (ptr == mem.Length - 1)
+                    Logger.Error(Errors.OutOfBnd, ip);
                 mem[ptr] <<= mem[ptr + 1];
                 break;
             case '@':
+                if (ptr == mem.Length - 1)
+                    Logger.Error(Errors.OutOfBnd, ip);
                 mem[ptr] >>= mem[ptr + 1];
                 break;
             case '%':
+                if (ptr == mem.Length - 1)
+                    Logger.Error(Errors.OutOfBnd, ip);
                 mem[ptr] %= mem[ptr + 1];
+                break;
+            case 'x':
+                if (ptr == mem.Length - 1)
+                    Logger.Error(Errors.OutOfBnd, ip);
+                mem[ptr] ^= mem[ptr + 1];
+                break;
+            case 'P':
+                if (ptr == mem.Length - 1)
+                    Logger.Error(Errors.OutOfBnd, ip);
+                mem[ptr] += mem[ptr + 1];
+                break;
+            case 'M':
+                if (ptr == mem.Length - 1)
+                    Logger.Error(Errors.OutOfBnd, ip);
+                mem[ptr] -= mem[ptr + 1];
                 break;
             case '~':
                 mem[ptr] = (byte)random.Next(0, 256);
@@ -49,20 +73,28 @@ public static class Transl
                 ip -= mem[ptr];
                 break;
             case '^':
+                if (ptr == mem.Length - 1)
+                    Logger.Error(Errors.OutOfBnd, ip);
                 ptr++;
                 mem[ptr] = mem[ptr - 1];
                 break;
             case '{':
+                if (ptr == 0)
+                    Logger.Error(Errors.OutOfBnd, ip);
                 ptr--;
                 mem[ptr] = mem[ptr + 1];
                 mem[ptr + 1] = 0;
                 break;
             case '}':
+                if (ptr == mem.Length - 1)
+                    Logger.Error(Errors.OutOfBnd, ip);
                 ptr++;
                 mem[ptr] = mem[ptr - 1];
                 mem[ptr - 1] = 0;
                 break;
             case '=':
+                if (ptr == mem.Length - 1)
+                    Logger.Error(Errors.OutOfBnd, ip);
                 (mem[ptr], mem[ptr + 1]) = (mem[ptr + 1], mem[ptr]);
                 break;
             case '.':
@@ -106,7 +138,7 @@ public static class Transl
                 break;
             case '\\':
                 if (code.IndexOf('\\', ip + 1) == -1)
-                    Logger.Error($"Comment isn`t closed {ip}");
+                    Logger.Error(Errors.Comment, ip);
 
                 ip = code.IndexOf('\\', ip + 1);
                 break;
@@ -125,28 +157,71 @@ public static class Transl
             case ')':
                 break;
             case '$':
-                Logger.Stop(StopMode.Detailed, ptr, ip, ref mem);
+                Logger.Stop(StopMode.Detailed, ptr, ip, mem);
                 break;
             case '&':
-                Logger.Stop(StopMode.FuckDetailed, ptr, ip, ref mem);
+                Logger.Stop(StopMode.FuckDetailed, ptr, ip, mem);
                 break;
             case '!':
-                Logger.Stop(StopMode.Boring, ptr, ip, ref mem);
+                Logger.Stop(StopMode.Boring, ptr, ip, mem);
                 break;
             case '#':
-                Logger.Stop(StopMode.Tired, ptr, ip, ref mem);
+                Logger.Stop(StopMode.Tired, ptr, ip, mem);
                 break;
+            case 'c':
+                Console.Clear();
+                break;
+            case 'd':
+                for (int i = 0; i <= ptr; i++)
+                {
+                    Console.Write((char)mem[i]);
+                }
+                break;
+            case 's':
+            {
+                int i = 0;
+                for (; i < slots.Length; i++)
+                {
+                    if (slots[i] == -1)
+                    {
+                        slots[i] = ptr;
+                        break;
+                    }
+                }
+                if (i == slots.Length)
+                {
+                    Logger.Log("All ptr slot is busy. Clear they, dumb");
+                }
+                break;
+            }
+            case '0':
+                Array.Fill(slots, -1);
+                break;
+            case '1' or '2' or '3' or '4' or '5' or '6' or '7' or '8' or '9':
+            {
+                int n_ptr = slots[int.Parse($"{c}") - 1];
+                if (n_ptr == -1)
+                {
+                    Logger.Log("L-L-L-Listen, honey—look, the slot is empty. AT LEAST RECORD SOMETHING IN IT, YOU FUCKING MORON.");
+                    break;
+                }
+                ptr = n_ptr;
+                break;
+            }
             case 'j':
                 ptr = (ptr + mem[ptr]) % mem.Length;
                 break;
             case 'b':
-                ptr = (ptr - mem[ptr]) % mem.Length;
+                ptr = ((ptr - mem[ptr]) % mem.Length + mem.Length) % mem.Length;
                 break;
             case 'r':
                 ptr = 0;
                 break;
             case 'e':
                 ptr = mem.Length - 1;
+                break;
+            case 'k':
+                Console.ReadKey();
                 break;
             case '?':
                 mem[ptr] = (byte)ptr;
@@ -159,6 +234,9 @@ public static class Transl
                 ip++;
                 int endIdx = code.IndexOf('"', ip);
                 string msg = code[ip..endIdx];
+                if (msg.Length > mem.Length - ptr)
+                    Logger.Error(Errors.FastTooBig, ip);
+
                 for (int i = 0; i < msg.Length; i++)
                 {
                     char m = msg[i];

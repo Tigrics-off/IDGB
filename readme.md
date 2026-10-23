@@ -10,7 +10,7 @@ designed to expand the capabilities of Brainfuck and evolve it into a full-fledg
     cd IDGB
     ```
 2. Create **.bf** file
-3. Run the interprer
+3. Run the interpreter (.NET 10)
     ```bash
     dotnet run -- --file=<path_to_file>
     ```
@@ -18,7 +18,7 @@ designed to expand the capabilities of Brainfuck and evolve it into a full-fledg
     ```bash
     dotnet run -- --file=<path_to_file> --mem=<count>
     ```
-5.Enjoy
+5. Enjoy
 
 # IMPORTANT INFO
 * [Original Braifuck Wikipedia](https://ru.wikipedia.org/wiki/Brainfuck)

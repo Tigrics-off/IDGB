@@ -1,7 +1,4 @@
-﻿namespace IDGB;
-
-using IDGB.Trans;
-using IDGB.Debug;
+﻿namespace IDGB.src;
 
 class Program
 {
@@ -10,6 +7,7 @@ class Program
         Random random = new Random();
         int memSize = 256;
         string fileName = "";
+
         foreach (var arg in args)
         {
             if (arg.StartsWith("--mem="))
@@ -19,14 +17,16 @@ class Program
         }
         byte[] mem = new byte[memSize];
         int ptr = 0, ip = 0;
+        int[] slots = new int[9];
+        Array.Fill(slots, -1);
 
         if (string.IsNullOrEmpty(fileName))
-            Logger.Error("Please, enter the file");
+            Logger.Error(Errors.FileNotFound, 0);
 
         string code = File.ReadAllText(fileName);
         for (; ip < code.Length; ip++)
         {
-            Transl.Translate(ref ip, ref ptr, code, ref mem, memSize, random);
+            Transl.Translate(ref ip, ref ptr, code, ref mem, memSize, ref slots, random);
         }
     }
 }
