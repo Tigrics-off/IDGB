@@ -47,7 +47,6 @@ A number of memory cells are created (256 by default), along with a pointer to o
     #### Example:
     ```
     [>.]
-    [>.]
     ```
     #### Transcript:
     ```
