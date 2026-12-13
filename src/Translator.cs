@@ -30,7 +30,7 @@ public static class Transl
                 if (ptr == mem.Length - 1)
                     Logger.Error(Errors.OutOfBnd, ip);
                 if (mem[ptr + 1] == 0)
-                    Logger.Error(Errors.ZeroDev, ip);
+                    Logger.Error(Errors.ZeroDiv, ip);
                 mem[ptr] /= mem[ptr + 1];
                 break;
             case '|':
@@ -66,10 +66,10 @@ public static class Transl
             case '~':
                 mem[ptr] = (byte)random.Next(0, 256);
                 break;
-            case '`':
+            case 'w':
                 ip += mem[ptr];
                 break;
-            case '\'':
+            case 'q':
                 ip -= mem[ptr];
                 break;
             case '^':
@@ -230,6 +230,7 @@ public static class Transl
                 mem[ptr] = 255;
                 break;
             case '"':
+            {
                 int oldPtr = ptr;
                 ip++;
                 int endIdx = code.IndexOf('"', ip);
@@ -259,6 +260,29 @@ public static class Transl
                 ptr = oldPtr;
                 ip = code.IndexOf('"', ip);
                 break;
+            }
+            case '\'':
+            {
+                int oldPtr = ptr;
+                ip++;
+                int endIdx = code.IndexOf('\'', ip);
+                string msg = code[ip..endIdx];
+                string[] nums = msg.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                
+                if (nums.Length > mem.Length - ptr)
+                    Logger.Error(Errors.FastTooBig, ip);
+                
+                foreach (string num in nums)
+                {
+                    if (!byte.TryParse(num, out byte numByte))
+                        Logger.Error(Errors.IsNotNum, ip);
+                    mem[ptr] = numByte;
+                    ptr++;
+                }
+                ptr = oldPtr;
+                ip = endIdx;
+                break;
+            }
         }
     }
 }

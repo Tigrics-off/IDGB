@@ -9,10 +9,11 @@ public enum StopMode
 }
 public enum Errors
 {
-    ZeroDev,
+    ZeroDiv,
     Comment,
     OutOfBnd,
     FastTooBig,
+    IsNotNum,
     FileNotFound,
 }
 public static class Logger
@@ -64,21 +65,23 @@ public static class Logger
     {
         string message = err switch
         {
-            Errors.ZeroDev =>      "You can't divide by zero; go study some math, motherfucker",
-            Errors.Comment =>      "Comment isn`t closed, all the code goes to waste, when set against your life",
-            Errors.OutOfBnd =>     "A way to avoid leaving the country—for a brainless fuckwit like you",
-            Errors.FastTooBig =>   "And where exactly was your perfect brain planning to stuff all that data?",
-            Errors.FileNotFound => "Damn, are you so out of it that you can’t even specify a file? \"--file=<your shitty code>\" — it’s not that hard.",
+            Errors.ZeroDiv      => "You can't divide by zero; go study some math, motherfucker",
+            Errors.Comment      => "Comment isn`t closed, all the code goes to waste, when set against your life",
+            Errors.OutOfBnd     => "A way to avoid leaving the country—for a brainless fuckwit like you",
+            Errors.FastTooBig   => "And where exactly was your perfect brain planning to stuff all that data?",
+            Errors.FileNotFound => "Damn, are you so out of it that you can't even specify a file? \"--file=<your shitty code>\" — it's not that hard.",
+            Errors.IsNotNum     => "For fuck's sake, when are you going to get yourself a proper brain and start reading the documentation? This is for numbers—like your mom's weight, for instance—though even a single byte wouldn't be enough for that.",
 
             _ => "Undefined err",
         };
         int code = err switch
         { 
-            Errors.ZeroDev =>      0264,
-            Errors.Comment =>      0313,
-            Errors.OutOfBnd =>     1562,
-            Errors.FastTooBig =>   6202,
+            Errors.ZeroDiv      => 0264,
+            Errors.Comment      => 0313,
+            Errors.OutOfBnd     => 1562,
+            Errors.FastTooBig   => 6202,
             Errors.FileNotFound => 6146,
+            Errors.IsNotNum     => 9214,
 
             _ => -1
         };

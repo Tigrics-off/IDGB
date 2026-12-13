@@ -1,7 +1,7 @@
 from string import ascii_letters
 
 while True:
-	msg = input("SS: ")
+	msg = input("Enter your word: ")
 	for c in msg:
 		if c == " ":
 			print("\x1b[1D/", end="")
